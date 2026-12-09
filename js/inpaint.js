@@ -149,7 +149,6 @@
 
   function effacerMasque() { mctx.clearRect(0, 0, maskCanvas.width, maskCanvas.height); }
 
-  $("ip-clear").addEventListener("click", function () { if (!calcul) effacerMasque(); });
   $("ip-example").addEventListener("click", function () {
     if (calcul || !estPAF) return;
     effacerMasque();
@@ -297,13 +296,13 @@
 
   function lancer() {
     if (calcul) { stopper(); return; }
-    const st = preparer(+$("ip-iter").value, +$("ip-eps").value);
+    // Réglages du rapport : 500 itérations au plus, tolérance epsilon = 1
+    const st = preparer(500, 1);
     if (!st) { message("Peignez d'abord la zone à effacer sur l'image.", true); return; }
     calcul = st;
     resultat = null;
     stage.classList.add("is-running");
     $("ip-run").textContent = "Arrêter";
-    $("ip-px").textContent = st.masque.length.toLocaleString("fr-FR");
     $("ip-compare").disabled = true;
     $("ip-download").disabled = true;
     message("Résolution sur un rectangle de " + st.n + " × " + st.m + " pixels, canal par canal.");
@@ -347,8 +346,8 @@
     $("ip-compare").disabled = false;
     $("ip-download").disabled = false;
     message(converge
-      ? "Terminé : le résidu est passé sous ε en " + it + " itérations. Vous pouvez peindre une nouvelle zone pour continuer."
-      : "Arrêt après " + it + " itérations, le résidu n'est pas encore sous ε. Augmentez le nombre d'itérations pour un remplissage plus abouti.");
+      ? "Terminé en " + it + " itérations : l'erreur est passée sous le seuil. Vous pouvez peindre une nouvelle zone pour continuer."
+      : "Arrêt après " + it + " itérations (le maximum) : la zone est peut-être trop grande, essayez un masque plus petit.");
   }
 
   function stopper() {
@@ -371,8 +370,6 @@
 
   function reinitialiserStats() {
     $("ip-it").textContent = "0";
-    $("ip-res").textContent = "·";
-    $("ip-px").textContent = "0";
     $("ip-time").textContent = "·";
     resultat = null;
     tracerCourbe([]);
@@ -387,7 +384,6 @@
   function majStats(st) {
     const it = Math.max.apply(null, st.canaux.map(function (c) { return c.cpt; }));
     $("ip-it").textContent = it + " / " + st.maxIter;
-    $("ip-res").textContent = formatNombre(st.historique[st.historique.length - 1] || 0);
     const ms = st.tempsCalcul;
     $("ip-time").textContent = ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(2) + " s";
     tracerCourbe(st.historique, st.epsilon);

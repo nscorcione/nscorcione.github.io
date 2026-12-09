@@ -173,7 +173,7 @@
   function lancer() {
     if (!flux) return;
     if (mesure) { annulerMesure(); message("Mesure annulée."); return; }
-    mesure = { debut: performance.now() / 1000, duree: +$("bpm-duree").value, temps: [], vert: [], sombre: 0 };
+    mesure = { debut: performance.now() / 1000, duree: DUREE_MESURE, temps: [], vert: [], sombre: 0 };
     derniereEstimation = 0;
     $("bpm-run").textContent = "Annuler";
     $("bpm-value").textContent = "··";
@@ -196,6 +196,7 @@
      moyenne, le pouls passe sous tau = 6 et tout le signal est effacé. */
   const PARAMS = { tendance: true, seuillage: "tau6", passeBande: true, bpmMin: 60, bpmMax: 180 };
   const BPM_MIN = PARAMS.bpmMin, BPM_MAX = PARAMS.bpmMax;
+  const DUREE_MESURE = 30;   // secondes
 
   function calculer(m) {
     if (m.temps.length < 60) return null;

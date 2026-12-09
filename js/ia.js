@@ -12,6 +12,10 @@
   const pct = function (v) { return (v * 100).toFixed(2).replace(".", ",") + " %"; };
 
   const sms = IA.preparerSMS(D.sms);
+
+  // Réglages du rapport : KNN avec k = 1 et distance d'ordre p = 3 (meilleur score),
+  // Naive Bayes avec un biais de 1e-15 ajouté aux variances.
+  const KNN_K = 1, KNN_P = 3, NB_BIAIS = 1e-15;
   const entree = $("spam-input");
 
   function verdict(id, classe) {
@@ -27,10 +31,10 @@
   }
 
   function majPrecisions() {
-    const k = $("knn-k").value, p = $("knn-p").value;
+    const k = KNN_K, p = KNN_P;
     const texte = "Précision sur les 1 115 SMS de test : ";
     $("a-knn").textContent = texte + pct(D.sms.acc.knn[k + "-" + p]);
-    $("a-nb").textContent = texte + pct($("nb-eps").value === "1e-3" ? D.sms.acc.nb3 : D.sms.acc.nb15);
+    $("a-nb").textContent = texte + pct(D.sms.acc.nb15);
     $("a-lda").textContent = texte + pct(D.sms.acc.lda);
   }
 
@@ -52,13 +56,13 @@
     if (!v.x.size) {
       algos.forEach(function (a) { verdict("v-" + a, null); $("d-" + a).textContent = "aucun mot connu du modèle"; });
     } else {
-      const k = +$("knn-k").value, p = +$("knn-p").value;
+      const k = KNN_K, p = KNN_P;
       const rk = IA.knnSMS(sms, v.x, k, p);
       verdict("v-knn", rk.classe);
-      $("d-knn").textContent = rk.votesSpam + " voisin" + (rk.votesSpam > 1 ? "s" : "") + " sur " + k + " " +
-        (rk.votesSpam > 1 ? "sont des spams" : "est un spam");
+      $("d-knn").textContent = "le SMS le plus proche dans la base est " +
+        (rk.votesSpam ? "un spam" : "un message normal");
 
-      const rn = IA.nbSMS(sms, v.x, +$("nb-eps").value);
+      const rn = IA.nbSMS(sms, v.x, NB_BIAIS);
       verdict("v-nb", rn.classe);
       $("d-nb").textContent = certitude(rn.proba);
 
@@ -87,7 +91,6 @@
 
   let attente = null;
   entree.addEventListener("input", function () { clearTimeout(attente); attente = setTimeout(analyser, 120); });
-  ["knn-k", "knn-p", "nb-eps"].forEach(function (id) { $(id).addEventListener("change", analyser); });
   document.querySelectorAll(".chip-btn[data-ex]").forEach(function (b) {
     b.addEventListener("click", function () { entree.value = b.dataset.ex; analyser(); });
   });

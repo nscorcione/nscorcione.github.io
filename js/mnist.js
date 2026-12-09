@@ -229,5 +229,48 @@
     afficher(softmax(scores(x), model.temperature));
   }
 
+  /* ---------- Exemples réels de la base MNIST ----------
+     Une image par chiffre, prise comme dans le script Python :
+     train_data[ligne, 1:].reshape(28, 28). Un clic la charge dans la
+     zone de dessin (agrandie 10 fois) et lance la prédiction. */
+  const ex = window.MNIST_EXEMPLES;
+  const grille = document.getElementById("mnist-exemples");
+  if (ex && grille) {
+    const octets = Uint8Array.from(atob(ex.pixels), function (c) { return c.charCodeAt(0); });
+    ex.lignes.forEach(function (ligne, k) {
+      const px = octets.subarray(k * 784, (k + 1) * 784);
+      const bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.className = "mnist-ex";
+      bouton.title = "Ligne " + ligne + " de mnist_train.csv";
+      bouton.setAttribute("aria-label", "Charger un exemple de " + k);
+      const c = document.createElement("canvas");
+      c.width = c.height = 28;
+      const g = c.getContext("2d"), img = g.createImageData(28, 28);
+      for (let i = 0; i < 784; i++) {
+        img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = px[i];
+        img.data[i * 4 + 3] = 255;
+      }
+      g.putImageData(img, 0, 0);
+      const legende = document.createElement("span");
+      legende.textContent = k;
+      bouton.appendChild(c);
+      bouton.appendChild(legende);
+      bouton.addEventListener("click", function () {
+        // Agrandissement x10 de l'image 28x28 vers la zone de dessin 280x280
+        const grand = ctx.createImageData(TAILLE, TAILLE);
+        for (let y = 0; y < TAILLE; y++) for (let x = 0; x < TAILLE; x++) {
+          const v = px[((y / 10) | 0) * 28 + ((x / 10) | 0)], o = (y * TAILLE + x) * 4;
+          grand.data[o] = grand.data[o + 1] = grand.data[o + 2] = v;
+          grand.data[o + 3] = 255;
+        }
+        ctx.putImageData(grand, 0, 0);
+        hint.classList.add("is-hidden");
+        predire();
+      });
+      grille.appendChild(bouton);
+    });
+  }
+
   effacer();
 })();
