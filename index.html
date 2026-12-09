@@ -5,6 +5,9 @@
   ============================================================
   - Le TEXTE se change dans ce fichier (Ctrl+F "MODIFIE").
   - Les COULEURS sont en haut de "style.css".
+  - Après une modification du CSS ou des JS, change la date dans les "?v=..."
+    en bas de ce fichier (et sur la ligne style.css) : les visiteurs
+    recevront la nouvelle version au lieu de celle gardée en cache.
   - Les rôles qui défilent sont en haut de "script.js".
   - Les démos des projets sont dans le dossier "js/" :
       mnist.js, mnist-weights.js     chiffres manuscrits
@@ -27,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2026-12-09b">
 </head>
 
 <body>
@@ -328,20 +331,20 @@
           </p>
           <details class="tech">
             <summary>Version technique</summary>
-            <p>
-              Avec <var>Ẽ</var> la matrice des images d'entraînement (60&nbsp;000 × 785,
-              une image par ligne) et <var>B</var> les étiquettes en one-hot
-              (60&nbsp;000 × 10), on cherche <var>W</var> qui minimise
-              <span class="math">‖ẼW − B‖²</span>. La solution est donnée par la
-              pseudo-inverse&nbsp;: <span class="math">W = Ẽ<sup>+</sup>B</span>. La
-              prédiction est <span class="math">ŷ = argmax(x̃W)</span>.
-            </p>
-            <p>
-              Dans la démo, le dessin est préparé comme les images de MNIST&nbsp;:
-              recadré, réduit dans une boîte de 20&nbsp;×&nbsp;20 pixels, puis centré
-              sur son centre de masse dans une image 28&nbsp;×&nbsp;28. Les 10 scores
-              passent dans un softmax pour être affichés en pourcentages.
-            </p>
+            <p class="tech-sub">Notations</p>
+            <ul class="tech-list">
+              <li><span class="sym">x</span> <span class="def">une image mise à plat&nbsp;: un vecteur de 784 nombres (la valeur de chaque pixel, de 0 à 255).</span></li>
+              <li><span class="sym">x̃</span> <span class="def">le même vecteur avec un 1 ajouté à la fin (785 nombres). Ce 1 sert de « biais »&nbsp;: il permet au modèle d'avoir un score de départ pour chaque chiffre, même pour une image toute noire.</span></li>
+              <li><span class="sym">Ẽ</span> <span class="def">la matrice qui empile toutes les images d'entraînement, une par ligne (60&nbsp;000 lignes × 785 colonnes).</span></li>
+              <li><span class="sym">B</span> <span class="def">les bonnes réponses, codées en <em>one-hot</em>&nbsp;: pour chaque image, une ligne de 10 cases avec un 1 dans la case du bon chiffre et des 0 ailleurs (60&nbsp;000 × 10).</span></li>
+              <li><span class="sym">W</span> <span class="def">la matrice de poids que l'on cherche (785 × 10)&nbsp;: un poids par pixel et par chiffre. C'est tout le modèle.</span></li>
+            </ul>
+            <p class="tech-sub">Apprentissage</p>
+            <p>On veut que <span class="math">ẼW</span> (les scores donnés par le modèle) soit le plus proche possible de <var>B</var> (les bonnes réponses). On mesure l'écart par la somme des carrés des erreurs, <span class="math">‖ẼW − B‖²</span>, et on cherche le <var>W</var> qui la rend la plus petite possible&nbsp;: ce sont les <strong>moindres carrés</strong>. La solution se calcule en une fois avec la <strong>pseudo-inverse</strong> <var>Ẽ</var><sup>+</sup>, qui joue le rôle d'un « inverse » pour une matrice qui n'est pas carrée&nbsp;: <span class="math">W = Ẽ<sup>+</sup>B</span>.</p>
+            <p class="tech-sub">Prédiction</p>
+            <p>Pour une nouvelle image, <span class="math">x̃W</span> donne 10 scores, un par chiffre. Le chiffre prédit est celui qui a le score le plus haut&nbsp;: <span class="math">ŷ = argmax(x̃W)</span> (<em>argmax</em> veut dire « la position du maximum »).</p>
+            <p class="tech-sub">Dans la démo</p>
+            <p>Le dessin est préparé comme les images de MNIST&nbsp;: recadré autour du tracé, réduit pour tenir dans 20&nbsp;×&nbsp;20 pixels, puis placé dans une image 28&nbsp;×&nbsp;28 de façon à ce que son centre de masse soit au milieu. Les 10 scores passent ensuite dans une fonction <strong>softmax</strong>, qui les transforme en pourcentages dont la somme fait 100&nbsp;%.</p>
           </details>
         </div>
 
@@ -442,28 +445,23 @@
           </p>
           <details class="tech">
             <summary>Version technique</summary>
-            <p>
-              L'image est une matrice <var>F</var> (m × n) et le masque une matrice
-              <var>M</var> de 0 et de 1. Le laplacien discret s'écrit
-              <span class="math">ΔX ≈ L<sub>m</sub>X + XL<sub>n</sub></span>, où
-              <var>L<sub>m</sub></var> et <var>L<sub>n</sub></var> sont des matrices
-              tridiagonales (−2 sur la diagonale, 1 au-dessus et en dessous).
-            </p>
-            <p>
-              Le problème devient l'équation de type Sylvester
-              <span class="math">(L<sub>m</sub>X + XL<sub>n</sub>) ⊙ M = R</span>, avec
-              <span class="math">R = −(L<sub>m</sub>(F⊙K) + (F⊙K)L<sub>n</sub>) ⊙ M</span>
-              et <span class="math">K = 1 − M</span>. On la résout par gradient conjugué
-              avec le produit scalaire de Frobenius
-              <span class="math">⟨U, V⟩ = tr(UᵀV)</span>, en s'arrêtant quand la
-              direction de descente vérifie <span class="math">‖d‖ &lt; ε</span>
-              (ε&nbsp;=&nbsp;1, 500 itérations au plus).
-            </p>
-            <p>
-              Dans la démo, les produits par <var>L<sub>m</sub></var> et
-              <var>L<sub>n</sub></var> sont calculés directement pixel par pixel, ce qui
-              donne le même résultat sans construire les matrices.
-            </p>
+            <p class="tech-sub">Notations</p>
+            <ul class="tech-list">
+              <li><span class="sym">F</span> <span class="def">l'image de départ, vue comme un tableau de nombres (m lignes × n colonnes, une valeur par pixel). Une image couleur en a trois&nbsp;: rouge, vert et bleu, traitées l'une après l'autre.</span></li>
+              <li><span class="sym">M</span> <span class="def">le masque&nbsp;: un tableau de même taille, qui vaut 1 sur la zone peinte et 0 ailleurs.</span></li>
+              <li><span class="sym">K</span> <span class="def">l'inverse du masque, <span class="math">K = 1 − M</span>&nbsp;: 1 sur la partie de l'image que l'on garde.</span></li>
+              <li><span class="sym">X</span> <span class="def">l'inconnue&nbsp;: les nouvelles valeurs des pixels de la zone effacée.</span></li>
+              <li><span class="sym">⊙</span> <span class="def">le produit de Hadamard&nbsp;: on multiplie deux tableaux de même taille case par case. Exemple&nbsp;: <var>K</var> vaut 1 hors de la zone peinte et 0 dedans. Dans <span class="math">F ⊙ K</span>, chaque pixel de l'image est multiplié par la valeur de <var>K</var> à la même place&nbsp;: hors de la zone, il est multiplié par 1 et ne change pas&nbsp;; dans la zone, il est multiplié par 0 et devient noir. <span class="math">F ⊙ K</span> est donc l'image avec un trou noir à la place de la zone à effacer.</span></li>
+              <li><span class="sym">L<sub>m</sub>, L<sub>n</sub></span> <span class="def">des matrices « laplaciennes » (−2 sur la diagonale, 1 juste au-dessus et en dessous). Multiplier par elles revient à comparer chaque pixel à ses voisins du dessus et du dessous (L<sub>m</sub>) ou de gauche et de droite (L<sub>n</sub>).</span></li>
+            </ul>
+            <p class="tech-sub">L'équation</p>
+            <p>Le <strong>laplacien</strong> d'une image mesure à quel point chaque pixel diffère de la moyenne de ses voisins. Il s'écrit <span class="math">ΔX ≈ L<sub>m</sub>X + XL<sub>n</sub></span>. Demander un laplacien nul dans la zone effacée, c'est demander que chaque pixel soit la moyenne de ses voisins, donc un remplissage sans à-coups. Avec les pixels du bord fixés, on obtient&nbsp;:<br><span class="math">(L<sub>m</sub>X + XL<sub>n</sub>) ⊙ M = R</span>, avec <span class="math">R = −(L<sub>m</sub>(F⊙K) + (F⊙K)L<sub>n</sub>) ⊙ M</span>.<br>Le second membre <var>R</var> contient l'influence des pixels connus qui entourent la zone. Ce type d'équation, où l'inconnue est multipliée à gauche et à droite, s'appelle une équation de <strong>Sylvester</strong>.</p>
+            <p class="tech-sub">La résolution</p>
+            <p>Le <strong>gradient conjugué</strong> part d'une première solution (ici, une zone noire) et l'améliore à chaque itération. À chaque pas, il calcule une direction <var>d</var> dans laquelle l'erreur diminue, et avance de la bonne quantité dans cette direction. Il mesure les longueurs avec le produit scalaire de Frobenius, <span class="math">⟨U, V⟩ = tr(UᵀV)</span>, qui revient à multiplier deux tableaux case par case et à tout additionner.</p>
+            <p class="tech-sub">Les réglages</p>
+            <p>On s'arrête quand la correction devient négligeable, c'est-à-dire quand <span class="math">‖d‖ &lt; ε</span> avec une <strong>tolérance</strong> ε&nbsp;=&nbsp;1. <var>d</var> regroupe la correction de tous les pixels de la zone, donc ‖<var>d</var>‖&nbsp;&lt;&nbsp;1 veut dire que la correction totale est inférieure à un niveau de couleur (sur une échelle de 0 à 255)&nbsp;: elle ne se voit plus. On s'arrête aussi au bout de <strong>500 itérations</strong> au maximum. Pour gagner du temps, le calcul ne porte que sur le rectangle qui entoure le masque, avec une <strong>marge de 3 pixels</strong> pour que les pixels du bord soient bien pris en compte.</p>
+            <p class="tech-sub">Dans la démo</p>
+            <p>Les multiplications par L<sub>m</sub> et L<sub>n</sub> sont faites directement pixel par pixel (la somme des 4 voisins moins 4 fois le pixel), ce qui donne exactement le même résultat sans stocker ces grandes matrices.</p>
           </details>
         </div>
 
@@ -584,24 +582,22 @@
           </ol>
           <details class="tech">
             <summary>Version technique</summary>
-            <p>
-              Le signal est échantillonné à <var>f<sub>e</sub></var> ≈ 30&nbsp;Hz. Le
-              seuillage spectral annule les coefficients de la FFT de module inférieur
-              à τ&nbsp;=&nbsp;6. Le filtre passe-bande ne garde que les fréquences entre
-              1 et 3&nbsp;Hz (60 à 180 BPM). L'autocorrélation est calculée par FFT
-              (<span class="math">r = IFFT(X · X̄)</span>), et son maximum entre les
-              décalages correspondant à 180 et 60 BPM donne la période
-              <var>T</var> en nombre d'images&nbsp;: <span class="math">BPM = 60 · f<sub>e</sub> / T</span>.
-              Comme <var>T</var> est un entier, le résultat avance par paliers de
-              quelques BPM.
-            </p>
-            <p>
-              Deux différences avec le BE&nbsp;: le visage n'est pas détecté par un
-              classifieur de Haar (OpenCV), il faut le placer dans le cadre. Et la
-              tendance lente du signal (variations de lumière) est retirée avant le
-              seuillage, sinon le seuil τ&nbsp;=&nbsp;6 efface tout le signal avec la
-              plupart des webcams.
-            </p>
+            <p class="tech-sub">Notations</p>
+            <ul class="tech-list">
+              <li><span class="sym">f<sub>e</sub></span> <span class="def">la fréquence d'échantillonnage&nbsp;: le nombre de mesures par seconde, ici le nombre d'images filmées par seconde (environ 30).</span></li>
+              <li><span class="sym">FFT</span> <span class="def">la transformée de Fourier rapide. Elle prend un signal qui varie dans le temps et indique de quelles fréquences il est composé, et avec quelle intensité (son « spectre »).</span></li>
+              <li><span class="sym">τ</span> <span class="def">le seuil du débruitage&nbsp;: les fréquences d'intensité inférieure à τ&nbsp;=&nbsp;6 sont supprimées.</span></li>
+              <li><span class="sym">r</span> <span class="def">l'autocorrélation&nbsp;: pour chaque décalage, une note qui dit à quel point le signal ressemble à lui-même décalé de ce nombre d'images.</span></li>
+              <li><span class="sym">T</span> <span class="def">la période trouvée&nbsp;: la durée d'un battement, comptée en nombre d'images.</span></li>
+            </ul>
+            <p class="tech-sub">Le filtrage</p>
+            <p>Le signal (le vert moyen du front, image après image) est passé dans la FFT. Le <strong>seuillage spectral</strong> annule les fréquences trop faibles (intensité &lt; τ), qui correspondent surtout à du bruit. Le <strong>filtre passe-bande</strong> annule ensuite tout ce qui est en dehors de 1 à 3&nbsp;Hz, c'est-à-dire en dehors de 60 à 180 battements par minute (1&nbsp;Hz = 1 battement par seconde). On revient ensuite au signal temporel avec la FFT inverse.</p>
+            <p class="tech-sub">L'autocorrélation</p>
+            <p>Elle se calcule vite grâce à la FFT&nbsp;: <span class="math">r = IFFT(X · X̄)</span>, où <var>X</var> est le spectre du signal et <var>X̄</var> son conjugué. On cherche le décalage <var>T</var> pour lequel <var>r</var> est le plus grand, entre les décalages qui correspondent à 180 et à 60 BPM. Le signal se répète tous les <var>T</var> images, donc&nbsp;: <span class="math">BPM = 60 · f<sub>e</sub> / T</span>.</p>
+            <p class="tech-sub">Les limites</p>
+            <p><var>T</var> est un nombre entier d'images, donc le BPM avance par paliers&nbsp;: à 30 images par seconde, les valeurs possibles autour de 70 sont 69, 72 et 75 environ.</p>
+            <p class="tech-sub">Différences avec le BE</p>
+            <p>Dans le BE, le visage était trouvé automatiquement par un détecteur de Haar (OpenCV)&nbsp;; ici, il faut le placer dans le cadre. Et la dérive lente du signal (une variation de lumière, par exemple) est retirée avant le seuillage. Sans ça, le signal est dominé par le niveau de vert moyen (environ 150), le pouls paraît minuscule à côté et le seuil τ&nbsp;=&nbsp;6 efface tout.</p>
           </details>
         </div>
 
@@ -736,27 +732,24 @@
           </p>
           <details class="tech">
             <summary>Version technique</summary>
-            <p>
-              Les paramètres sont estimés par maximum a posteriori&nbsp;: moyennes
-              <var>μ<sub>k</sub></var>, variances (ou covariance <var>Σ</var>) et
-              probabilités a priori <span class="math">π<sub>k</sub> = N<sub>k</sub>/N</span>.
-            </p>
-            <p>
-              Naive Bayes choisit
-              <span class="math">argmax<sub>k</sub> −½ Σ<sub>p</sub> [log σ²<sub>k,p</sub> + (x<sub>p</sub> − μ<sub>k,p</sub>)² / σ²<sub>k,p</sub>] + log π<sub>k</sub></span>.
-              Un biais de 10<sup>−15</sup> est ajouté aux variances pour éviter les
-              divisions par zéro (avec 10<sup>−3</sup>, la précision monte à 98,7&nbsp;%).
-            </p>
-            <p>
-              La LDA choisit
-              <span class="math">argmax<sub>k</sub> −½ (x − μ<sub>k</sub>)ᵀ Σ⁻¹ (x − μ<sub>k</sub>) + log π<sub>k</sub></span>,
-              avec une covariance commune aux deux classes. Pour deux classes, cette
-              règle se réduit à un test linéaire <span class="math">w·x + b &gt; 0</span>
-              avec <span class="math">w = Σ⁻¹(μ<sub>1</sub> − μ<sub>0</sub>)</span>&nbsp;:
-              c'est ce que calcule la démo, au lieu de manipuler une matrice de
-              8&nbsp;713 × 8&nbsp;713.
-            </p>
-            <p>KNN&nbsp;: k&nbsp;=&nbsp;1 et distance de Minkowski d'ordre p&nbsp;=&nbsp;3, le meilleur réglage du rapport.</p>
+            <p class="tech-sub">Notations</p>
+            <ul class="tech-list">
+              <li><span class="sym">x</span> <span class="def">un SMS transformé en vecteur&nbsp;: 8&nbsp;713 nombres, chacun indiquant combien de fois un mot du vocabulaire apparaît dans le message.</span></li>
+              <li><span class="sym">k</span> <span class="def">la catégorie&nbsp;: 0 pour un message normal, 1 pour un spam.</span></li>
+              <li><span class="sym">N, N<sub>k</sub></span> <span class="def">le nombre de messages d'entraînement en tout, et dans la catégorie <var>k</var>.</span></li>
+              <li><span class="sym">π<sub>k</sub></span> <span class="def">la probabilité <em>a priori</em> d'une catégorie, avant même de lire le message&nbsp;: <span class="math">π<sub>k</sub> = N<sub>k</sub> / N</span> (environ 13&nbsp;% des SMS sont des spams).</span></li>
+              <li><span class="sym">μ<sub>k</sub></span> <span class="def">le message « moyen » de la catégorie <var>k</var>&nbsp;: pour chaque mot, son nombre moyen d'apparitions.</span></li>
+              <li><span class="sym">σ²<sub>k</sub></span> <span class="def">la variance de chaque mot dans la catégorie <var>k</var>&nbsp;: à quel point son nombre d'apparitions varie d'un message à l'autre.</span></li>
+              <li><span class="sym">Σ</span> <span class="def">la matrice de covariance&nbsp;: comme la variance, mais pour chaque paire de mots, elle indique s'ils ont tendance à apparaître ensemble.</span></li>
+            </ul>
+            <p class="tech-sub">KNN</p>
+            <p>On mesure la distance entre le nouveau message et chaque message d'entraînement avec la <strong>distance de Minkowski</strong>&nbsp;: <span class="math">d = (∑<sub>i</sub> |x<sub>i</sub> − y<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup></span>, où ∑<sub>i</sub> est la somme sur les 8&nbsp;713 mots, <var>x<sub>i</sub></var> et <var>y<sub>i</sub></var> le nombre d'apparitions du mot <var>i</var> dans chaque message. Avec <var>p</var>&nbsp;=&nbsp;2, c'est la distance habituelle&nbsp;; ici <var>p</var>&nbsp;=&nbsp;3, le meilleur réglage du rapport. On prend ensuite les <var>k</var> plus proches (ici <var>k</var>&nbsp;=&nbsp;1, le plus proche seulement) et on reprend leur catégorie.</p>
+            <p class="tech-sub">Naive Bayes</p>
+            <p>Pour chaque catégorie, on calcule un score qui dit à quel point le message ressemble à cette catégorie, mot par mot, en supposant les mots indépendants (c'est l'hypothèse « naïve »)&nbsp;:<br><span class="math">score<sub>k</sub> = −½ ∑<sub>i</sub> [ log σ²<sub>k,i</sub> + (x<sub>i</sub> − μ<sub>k,i</sub>)² / σ²<sub>k,i</sub> ] + log π<sub>k</sub></span> (somme sur tous les mots <var>i</var>)<br>Le terme <span class="math">(x<sub>i</sub> − μ<sub>k,i</sub>)² / σ²<sub>k,i</sub></span> mesure, pour chaque mot, l'écart entre le message et le message moyen de la catégorie. On garde la catégorie qui a le meilleur score. Un <strong>biais</strong> de 10<sup>−15</sup> est ajouté aux variances pour éviter de diviser par zéro quand un mot n'apparaît jamais dans une catégorie&nbsp;; avec 10<sup>−3</sup>, la précision monte même à 98,7&nbsp;%.</p>
+            <p class="tech-sub">LDA</p>
+            <p>Même idée, mais au lieu de traiter les mots séparément, on utilise la matrice de covariance <var>Σ</var>, commune aux deux catégories&nbsp;:<br><span class="math">score<sub>k</sub> = −½ (x − μ<sub>k</sub>)ᵀ Σ⁻¹ (x − μ<sub>k</sub>) + log π<sub>k</sub></span><br>On ajoute 10<sup>−3</sup> sur la diagonale de <var>Σ</var> pour pouvoir l'inverser. Avec deux catégories, comparer les deux scores revient à un simple test&nbsp;: <span class="math">w·x + b &gt; 0</span>, avec <span class="math">w = Σ⁻¹(μ<sub>1</sub> − μ<sub>0</sub>)</span> (un poids par mot, ce sont les couleurs affichées dans la démo). C'est ce que calcule le site, au lieu de manipuler une matrice de 8&nbsp;713 × 8&nbsp;713.</p>
+            <p class="tech-sub">D'où viennent ces formules</p>
+            <p>Les paramètres μ, σ², Σ et π sont estimés par <strong>maximum a posteriori</strong>&nbsp;: on choisit les valeurs qui rendent les messages d'entraînement les plus probables. Le rapport détaille le calcul de chacun.</p>
           </details>
         </div>
 
@@ -771,8 +764,7 @@
               <span>Exemples&nbsp;:</span>
               <button type="button" class="chip-btn" data-ex="WINNER!! You have been selected to receive a £900 prize reward! To claim call 09061701461. Valid 12 hours only.">spam classique</button>
               <button type="button" class="chip-btn" data-ex="Hey, are we still meeting for lunch tomorrow? I'll call you when I leave work">message normal</button>
-              <button type="button" class="chip-btn" data-ex="Call me now, I have free time tonight">piège</button>
-              <button type="button" class="chip-btn" data-ex="Claim your free gift now, text WIN to 80086">désaccord</button>
+              <button type="button" class="chip-btn" data-ex="Call me now, I have free time tonight">message ambigu</button>
             </div>
             <p class="spam-privacy">Ce que vous tapez est analysé dans votre navigateur et n'est envoyé nulle part.</p>
 
@@ -860,16 +852,16 @@
   </div>
 </footer>
 
-<script src="script.js"></script>
-<script src="js/mnist-weights.js"></script>
-<script src="js/mnist-exemples.js"></script>
-<script src="js/mnist.js"></script>
-<script src="js/paf-image.js"></script>
-<script src="js/inpaint.js"></script>
-<script src="js/bpm-core.js"></script>
-<script src="js/bpm.js"></script>
-<script src="js/ia-data.js"></script>
-<script src="js/ia-core.js"></script>
-<script src="js/ia.js"></script>
+<script src="script.js?v=2026-12-09b"></script>
+<script src="js/mnist-weights.js?v=2026-12-09b"></script>
+<script src="js/mnist-exemples.js?v=2026-12-09b"></script>
+<script src="js/mnist.js?v=2026-12-09b"></script>
+<script src="js/paf-image.js?v=2026-12-09b"></script>
+<script src="js/inpaint.js?v=2026-12-09b"></script>
+<script src="js/bpm-core.js?v=2026-12-09b"></script>
+<script src="js/bpm.js?v=2026-12-09b"></script>
+<script src="js/ia-data.js?v=2026-12-09b"></script>
+<script src="js/ia-core.js?v=2026-12-09b"></script>
+<script src="js/ia.js?v=2026-12-09b"></script>
 </body>
 </html>

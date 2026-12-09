@@ -261,6 +261,21 @@ strong { font-weight: 600; color: var(--text); }
 .tech p { margin: 0; padding: 0 16px 12px 34px; font-size: 0.9rem; }
 .tech p:last-child { padding-bottom: 16px; margin-bottom: 0; }
 .feature-text .tech p:last-child { margin-bottom: 0; }
+.tech .tech-sub {
+  margin: 6px 0 6px; padding-bottom: 0;
+  font-size: 0.74rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grad-a);
+}
+.tech-list { list-style: none; margin: 0 0 12px; padding: 0 16px 0 34px; display: grid; gap: 7px; font-size: 0.88rem; }
+.tech-list li { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: baseline; }
+.tech-list .sym {
+  font-family: var(--mono); font-size: 0.86rem; color: var(--text); text-align: center;
+  padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.05);
+}
+.tech .math { white-space: normal; }
+@media (max-width: 560px) {
+  .tech-list li { grid-template-columns: 1fr; gap: 2px; }
+  .tech-list .sym { justify-self: start; }
+}
 /* Exemples réels de MNIST */
 .mnist-examples { margin-top: 20px; padding: 16px 18px; border-radius: 14px; background: var(--bg-soft); border: 1px solid var(--border); }
 .mnist-examples-title { margin: 0 0 4px; font-weight: 600; font-size: 0.92rem; }
