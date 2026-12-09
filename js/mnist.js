@@ -18,7 +18,7 @@
   const NB_ENTREES = model.rows - 1;       // 784 (+1 pour le biais)
 
   const accEl = document.querySelector("[data-mnist-acc]");
-  if (accEl) accEl.textContent = (model.testAccuracy * 100).toFixed(1).replace(".", ",");
+  if (accEl) accEl.textContent = DEC((model.testAccuracy * 100).toFixed(1));
 
   /* ---------- Zone de dessin ---------- */
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -196,20 +196,20 @@
   function afficher(probas) {
     if (!probas) {
       predEl.textContent = "?";
-      confEl.textContent = "en attente d'un dessin";
+      confEl.textContent = T("en attente d'un dessin", "waiting for a drawing");
       barres.forEach(function (b) { b.el.classList.remove("is-top"); b.val.textContent = ""; b.fill.style.height = "0%"; });
       return;
     }
     let top = 0;
     for (let k = 1; k < 10; k++) if (probas[k] > probas[top]) top = k;
     predEl.textContent = String(top);
-    confEl.textContent = "confiance " + pourcent(probas[top]) + " %";
+    confEl.textContent = T("confiance ", "confidence ") + pourcent(probas[top]) + T(" %", "%");
     barres.forEach(function (b, k) {
       b.el.classList.toggle("is-top", k === top);
       b.val.textContent = pourcent(probas[k]) + "%";
       b.fill.style.height = Math.max(probas[k] * 100, 0.8) + "%";
     });
-    barsEl.setAttribute("aria-label", "Prédiction : " + top + ", confiance " + pourcent(probas[top]) + " pour cent");
+    barsEl.setAttribute("aria-label", T("Prédiction : ", "Prediction: ") + top + T(", confiance ", ", confidence ") + pourcent(probas[top]) + T(" pour cent", " percent"));
   }
 
   function dessinerApercu(x) {
@@ -242,8 +242,8 @@
       const bouton = document.createElement("button");
       bouton.type = "button";
       bouton.className = "mnist-ex";
-      bouton.title = "Ligne " + ligne + " de mnist_train.csv";
-      bouton.setAttribute("aria-label", "Charger un exemple de " + k);
+      bouton.title = T("Ligne ", "Row ") + ligne + T(" de mnist_train.csv", " of mnist_train.csv");
+      bouton.setAttribute("aria-label", T("Charger un exemple de ", "Load an example of ") + k);
       const c = document.createElement("canvas");
       c.width = c.height = 28;
       const g = c.getContext("2d"), img = g.createImageData(28, 28);

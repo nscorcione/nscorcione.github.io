@@ -4,7 +4,12 @@
    virgule à la fin de chaque ligne sauf la dernière).
    ============================================================== */
 
-const ROLES = [
+const ROLES = document.documentElement.lang === "en" ? [
+  "engineering student at IPSA",
+  "on exchange in Malaysia",
+  "telecoms and embedded systems",
+  "light aircraft pilot"
+] : [
   "élève ingénieur à l'IPSA",
   "en échange en Malaisie",
   "télécoms et systèmes embarqués",

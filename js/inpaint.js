@@ -66,14 +66,14 @@
     const img = new Image();
     img.onload = function () {
       chargerDepuisSource(img, img.naturalWidth, img.naturalHeight);
-      message("Peignez sur l'objet à faire disparaître en débordant un peu autour, puis lancez la restauration. Ou essayez le masque d'exemple sur l'avion du haut.");
+      message(T("Peignez sur l'objet à faire disparaître en débordant un peu autour, puis lancez la restauration. Ou essayez le masque d'exemple sur l'avion du haut.", "Paint over the object you want to remove, going slightly past its edges, then start the restoration. Or try the example mask on the top plane."));
     };
     img.src = window.PAF_IMAGE;
   }
 
   function chargerFichier(fichier) {
     if (!fichier) return;
-    if (!/^image\//.test(fichier.type)) { message("Ce fichier n'est pas une image.", true); return; }
+    if (!/^image\//.test(fichier.type)) { message(T("Ce fichier n'est pas une image.", "This file is not an image."), true); return; }
     stopper();
     // L'image est lue localement : aucune requête réseau n'est faite ici.
     const url = URL.createObjectURL(fichier);
@@ -84,11 +84,11 @@
       chargerDepuisSource(img, img.naturalWidth, img.naturalHeight);
       URL.revokeObjectURL(url);
       const reduite = Math.max(img.naturalWidth, img.naturalHeight) > TAILLE_MAX;
-      message("Image chargée" + (reduite ? " et réduite à " + canvas.width + " × " + canvas.height + " px pour le calcul" : "") + ". Peignez la zone à effacer.");
+      message(T("Image chargée", "Image loaded") + (reduite ? T(" et réduite à ", " and resized to ") + canvas.width + " × " + canvas.height + T(" px pour le calcul", " px for the computation") : "") + T(". Peignez la zone à effacer.", ". Paint the area to remove."));
     };
     img.onerror = function () {
       URL.revokeObjectURL(url);
-      message("Votre navigateur n'arrive pas à lire cette image (le HEIC, par exemple, n'est pas pris en charge partout). Essayez un JPEG ou un PNG.", true);
+      message(T("Votre navigateur n'arrive pas à lire cette image (le HEIC, par exemple, n'est pas pris en charge partout). Essayez un JPEG ou un PNG.", "Your browser cannot read this image (HEIC, for example, is not supported everywhere). Try a JPEG or a PNG."), true);
     };
     img.src = url;
   }
@@ -298,14 +298,14 @@
     if (calcul) { stopper(); return; }
     // Réglages du rapport : 500 itérations au plus, tolérance epsilon = 1
     const st = preparer(500, 1);
-    if (!st) { message("Peignez d'abord la zone à effacer sur l'image.", true); return; }
+    if (!st) { message(T("Peignez d'abord la zone à effacer sur l'image.", "First paint the area to remove on the image."), true); return; }
     calcul = st;
     resultat = null;
     stage.classList.add("is-running");
-    $("ip-run").textContent = "Arrêter";
+    $("ip-run").textContent = T("Arrêter", "Stop");
     $("ip-compare").disabled = true;
     $("ip-download").disabled = true;
-    message("Résolution sur un rectangle de " + st.n + " × " + st.m + " pixels, canal par canal.");
+    message(T("Résolution sur un rectangle de ", "Solving on a rectangle of ") + st.n + " × " + st.m + T(" pixels, canal par canal.", " pixels, one colour channel at a time."));
     requestAnimationFrame(boucle);
   }
 
@@ -342,12 +342,12 @@
     courante = resultat;
     effacerMasque();
     stage.classList.remove("is-running");
-    $("ip-run").textContent = "Lancer la restauration";
+    $("ip-run").textContent = T("Lancer la restauration", "Start the restoration");
     $("ip-compare").disabled = false;
     $("ip-download").disabled = false;
     message(converge
-      ? "Terminé en " + it + " itérations : l'erreur est passée sous le seuil. Vous pouvez peindre une nouvelle zone pour continuer."
-      : "Arrêt après " + it + " itérations (le maximum) : la zone est peut-être trop grande, essayez un masque plus petit.");
+      ? T("Terminé en ", "Done in ") + it + T(" itérations : l'erreur est passée sous le seuil. Vous pouvez peindre une nouvelle zone pour continuer.", " iterations: the error is below the threshold. You can paint another area to continue.")
+      : T("Arrêt après ", "Stopped after ") + it + T(" itérations (le maximum) : la zone est peut-être trop grande, essayez un masque plus petit.", " iterations (the maximum): the area may be too large, try a smaller mask."));
   }
 
   function stopper() {
@@ -355,10 +355,10 @@
     const st = calcul;
     calcul = null;
     stage.classList.remove("is-running");
-    $("ip-run").textContent = "Lancer la restauration";
+    $("ip-run").textContent = T("Lancer la restauration", "Start the restoration");
     if (resultat) { courante = resultat; $("ip-compare").disabled = false; $("ip-download").disabled = false; }
     effacerMasque();
-    message("Calcul interrompu à l'itération " + Math.max.apply(null, st.canaux.map(function (c) { return c.cpt; })) + ".");
+    message(T("Calcul interrompu à l'itération ", "Computation stopped at iteration ") + Math.max.apply(null, st.canaux.map(function (c) { return c.cpt; })) + ".");
   }
 
   $("ip-run").addEventListener("click", lancer);
@@ -461,7 +461,7 @@
     reinitialiserStats();
     $("ip-compare").disabled = true;
     $("ip-download").disabled = true;
-    message("Image d'origine rétablie. Peignez la zone à effacer.");
+    message(T("Image d'origine rétablie. Peignez la zone à effacer.", "Original image restored. Paint the area to remove."));
   });
 
   function message(texte, erreur) {

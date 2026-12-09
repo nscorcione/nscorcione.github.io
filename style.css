@@ -626,3 +626,27 @@ var { font-style: italic; color: var(--text); }
   html { scroll-behavior: auto; }
   * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* Bouton de langue (FR / EN) dans le menu */
+.lang-switch {
+  padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border-2);
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.04em;
+  color: var(--muted) !important;
+}
+.lang-switch:hover { color: var(--text) !important; border-color: var(--grad-a); }
+@media (max-width: 560px) {
+  .nav-links { flex-wrap: nowrap; gap: 4px 12px; font-size: 0.8rem; }
+  .nav-cta { padding: 6px 12px; }
+  .lang-switch { padding: 4px 8px; font-size: 0.72rem; }
+  .logo { font-size: 1.15rem; }
+}
+@media (max-width: 360px) {
+  .nav-links a[href="#competences"] { display: none; }
+}
+
+/* Lien discret vers le CV dans l'autre langue, à côté du bouton CV */
+.cv-alt {
+  align-self: center; font-size: 0.85rem; color: var(--muted);
+  text-decoration: underline; text-decoration-color: var(--border-2); text-underline-offset: 4px;
+}
+.cv-alt:hover { color: var(--text); text-decoration-color: var(--grad-a); }

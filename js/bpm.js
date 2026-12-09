@@ -42,10 +42,10 @@
 
   async function allumer() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      message("Ce navigateur ne donne pas accès à la caméra ici. Essayez un navigateur récent, et une page en https ou ouverte en local.", true);
+      message(T("Ce navigateur ne donne pas accès à la caméra ici. Essayez un navigateur récent, et une page en https ou ouverte en local.", "This browser does not give access to the camera here. Try a recent browser, on an https page or a page opened locally."), true);
       return;
     }
-    message("Autorisez l'accès à la caméra dans la fenêtre du navigateur.");
+    message(T("Autorisez l'accès à la caméra dans la fenêtre du navigateur.", "Allow camera access in the browser window."));
     try {
       flux = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: "user" },
@@ -53,11 +53,11 @@
       });
     } catch (e) {
       const raisons = {
-        NotAllowedError: "Accès à la caméra refusé. Vous pouvez le réautoriser depuis l'icône de caméra dans la barre d'adresse.",
-        NotFoundError: "Aucune caméra trouvée sur cet appareil.",
-        NotReadableError: "La caméra est déjà utilisée par une autre application."
+        NotAllowedError: T("Accès à la caméra refusé. Vous pouvez le réautoriser depuis l'icône de caméra dans la barre d'adresse.", "Camera access denied. You can allow it again from the camera icon in the address bar."),
+        NotFoundError: T("Aucune caméra trouvée sur cet appareil.", "No camera found on this device."),
+        NotReadableError: T("La caméra est déjà utilisée par une autre application.", "The camera is already used by another application.")
       };
-      message(raisons[e.name] || "Impossible d'ouvrir la caméra (" + e.name + ").", true);
+      message(raisons[e.name] || T("Impossible d'ouvrir la caméra (", "Cannot open the camera (") + e.name + ").", true);
       return;
     }
     video.srcObject = flux;
@@ -66,7 +66,7 @@
     $("bpm-run").disabled = false;
     $("bpm-stop").disabled = false;
     apercu = { temps: [], vert: [] };
-    message("Placez votre visage dans le cadre, la zone verte sur le front, puis lancez la mesure. Idéalement face à une fenêtre, sans lampe allumée.");
+    message(T("Placez votre visage dans le cadre, la zone verte sur le front, puis lancez la mesure. Idéalement face à une fenêtre, sans lampe allumée.", "Place your face in the frame, with the green area on your forehead, then start the measurement. Ideally facing a window, with no lamp on."));
     boucle();
   }
 
@@ -139,9 +139,9 @@
         afficherResultat(calculer(mesure), true);
       }
       if (ecoule >= mesure.duree) terminerMesure();
-      else message("Mesure en cours, restez immobile… " + Math.ceil(mesure.duree - ecoule) + " s");
+      else message(T("Mesure en cours, restez immobile… ", "Measuring, keep still… ") + Math.ceil(mesure.duree - ecoule) + " s");
     } else if (lum < 45) {
-      message("L'image est sombre : rapprochez-vous d'une fenêtre (la lumière du jour donne un meilleur signal qu'une lampe).");
+      message(T("L'image est sombre : rapprochez-vous d'une fenêtre (la lumière du jour donne un meilleur signal qu'une lampe).", "The image is dark: move closer to a window (daylight gives a better signal than a lamp)."));
     }
   }
 
@@ -164,7 +164,7 @@
     ctx.strokeRect(front.x, front.y, front.w, front.h);
     ctx.fillStyle = "#4ade80";
     ctx.font = "600 13px Poppins, sans-serif";
-    ctx.fillText("front", front.x, front.y - 6);
+    ctx.fillText(T("front", "forehead"), front.x, front.y - 6);
     ctx.restore();
   }
 
@@ -172,20 +172,20 @@
 
   function lancer() {
     if (!flux) return;
-    if (mesure) { annulerMesure(); message("Mesure annulée."); return; }
+    if (mesure) { annulerMesure(); message(T("Mesure annulée.", "Measurement cancelled.")); return; }
     mesure = { debut: performance.now() / 1000, duree: DUREE_MESURE, temps: [], vert: [], sombre: 0 };
     derniereEstimation = 0;
-    $("bpm-run").textContent = "Annuler";
+    $("bpm-run").textContent = T("Annuler", "Cancel");
     $("bpm-value").textContent = "··";
-    $("bpm-quality").textContent = "mesure en cours";
+    $("bpm-quality").textContent = T("mesure en cours", "measuring");
     $("bpm-quality").className = "bpm-quality";
-    $("bpm-titre-signal").textContent = "Vert moyen du front (signal brut, 10 dernières s)";
+    $("bpm-titre-signal").textContent = T("Vert moyen du front (signal brut, 10 dernières s)", "Average green on the forehead (raw signal, last 10 s)");
     tracerSpectre(null);
   }
 
   function annulerMesure() {
     mesure = null;
-    $("bpm-run").textContent = "Lancer la mesure";
+    $("bpm-run").textContent = T("Lancer la mesure", "Start the measurement");
     $("bpm-bar").style.width = "0%";
   }
 
@@ -217,9 +217,9 @@
     if (r) tracerTraite(r);
     const sombre = m.sombre > m.temps.length / 3;
     couper(
-      (r ? "Mesure terminée sur " + m.temps.length + " images (" + r.fe.toFixed(1) + " images/s). " : "") +
-      (sombre ? "L'éclairage était faible, ce qui rend le signal bruité. " : "") +
-      "La caméra est coupée et aucune image n'a été gardée."
+      (r ? T("Mesure terminée sur ", "Measurement done on ") + m.temps.length + T(" images (", " frames (") + DEC(r.fe.toFixed(1)) + T(" images/s). ", " frames/s). ") : "") +
+      (sombre ? T("L'éclairage était faible, ce qui rend le signal bruité. ", "The lighting was weak, which makes the signal noisy. ") : "") +
+      T("La caméra est coupée et aucune image n'a été gardée.", "The camera is off and no image was kept.")
     );
   }
 
@@ -228,17 +228,17 @@
     if (!r) { $("bpm-value").textContent = "··"; q.textContent = "pas assez d'images"; q.className = "bpm-quality"; return; }
     if (r.vide) {
       $("bpm-value").textContent = "··";
-      q.textContent = "signal trop faible : le seuillage a tout effacé";
+      q.textContent = T("signal trop faible : le seuillage a tout effacé", "signal too weak: the thresholding removed everything");
       q.className = "bpm-quality is-bad";
       tracerSpectre(null);
       return;
     }
     $("bpm-value").textContent = Math.round(r.bpmAC);
     let niveau, texte;
-    if (r.qualite >= 6) { niveau = "is-good"; texte = "signal net"; }
-    else if (r.qualite >= 4) { niveau = "is-mid"; texte = "signal moyen, à confirmer"; }
-    else { niveau = "is-bad"; texte = "signal trop faible, résultat peu fiable"; }
-    q.textContent = (provisoire ? "estimation en direct · " : "") + texte;
+    if (r.qualite >= 6) { niveau = "is-good"; texte = T("signal net", "clear signal"); }
+    else if (r.qualite >= 4) { niveau = "is-mid"; texte = T("signal moyen, à confirmer", "average signal, to be confirmed"); }
+    else { niveau = "is-bad"; texte = T("signal trop faible, résultat peu fiable", "signal too weak, unreliable result"); }
+    q.textContent = (provisoire ? T("estimation en direct · ", "live estimate · ") : "") + texte;
     q.className = "bpm-quality " + niveau;
     tracerSpectre(r);
   }
@@ -277,8 +277,8 @@
   /* Après la mesure : le signal traité (selon les réglages), sur toute la durée */
   function tracerTraite(r) {
     $("bpm-titre-signal").textContent = r.vide
-      ? "Signal après traitement : entièrement effacé par le seuillage"
-      : "Signal après traitement (toute la mesure)";
+      ? T("Signal après traitement : entièrement effacé par le seuillage", "Processed signal: fully removed by the thresholding")
+      : T("Signal après traitement (toute la mesure)", "Processed signal (whole measurement)");
     const t = Array.from(r.signal, function (_, i) { return i / r.fe; });
     const duree = t[t.length - 1] || 1;
     // tracerSignal affiche une fenêtre de 10 s : on remet le temps à l'échelle
